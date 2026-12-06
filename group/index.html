@@ -264,7 +264,7 @@
     </div>
     <p class="hint" id="minHint">아이 15명 이상, 아이가 적으면 선생님 포함 15명 이상부터 신청할 수 있어요.</p>
     <p class="hint hide" id="feeLine" style="font-weight:700;color:var(--ink)"></p>
-    <p class="hint">💳 예약금 없이 관람 당일 현장에서 결제해요. 요금은 <span id="feeLinkWrap"><a id="feeLink" target="_blank" rel="noopener">단체관람 안내 자료</a>에서 보실 수 있고, </span>확정 연락 때도 알려 드려요.</p>
+    <p class="hint">💳 예약금 없이 관람 당일 현장에서 결제해요. 요금은 <span id="feeLinkWrap"><a id="feeLink" target="_blank" rel="noopener">단체 요금 보기</a>에서 확인하실 수 있고, </span>확정 연락 때도 알려 드려요.</p>
   </section>
 
   <section>
@@ -276,7 +276,7 @@
       <input id="movieCustom" maxlength="40" placeholder="예: 뽀로로 극장판">
       <p class="hint">상영이 가능한지 확인해서 확정 연락 때 알려 드려요. 상영 시간에 따라 시작 시각을 조정할 수 있어요.</p>
     </div>
-    <p class="hint">상영작이 많아 확정 연락 때 함께 안내해 드려요. <span id="pdfWrap">미리 보시려면 <a id="pdf" target="_blank" rel="noopener">단체관람 안내 자료</a>를 확인해 주세요.</span></p>
+    <p class="hint">상영작이 많아 확정 연락 때 함께 안내해 드려요. <span id="pdfWrap">미리 보시려면 <a id="pdf" target="_blank" rel="noopener">영화 목록 보기</a>를 눌러 주세요.</span></p>
     <button type="button" class="btn" id="findBtn">예약 가능한 날짜 보기</button>
     <div class="okmsg" id="findNote" role="status"></div>
     <div class="err" id="findErr" role="alert" aria-live="assertive"></div>
@@ -302,8 +302,8 @@
 
     <details class="more" id="more">
       <summary>추가 정보 <span class="sub">(선택) 이메일·야광·요청사항</span></summary>
-      <label for="email">이메일</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="접수·확정 안내를 메일로 받으려면 입력">
-      <p class="hint">남겨 주시면 접수, 확정, 변경, 취소 안내를 메일로 보내 드려요.</p>
+      <label for="email">이메일</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="접수 내용과 확인 코드를 메일로 받으려면 입력">
+      <p class="hint">이메일을 남기시면 접수 내용과 확인 코드를 메일로 보내 드려요. 일정 확정과 변경은 전화나 문자로 안내드려요.</p>
       <label for="glow">야광 프로그램</label>
       <select id="glow"><option>상담 후 결정</option><option>희망</option><option>안함</option></select>
       <p class="hint">상영 전 어둠 속에서 미러볼과 함께 약 10분간 춤추는 시간이에요. 요금은 확정 연락 때 안내해 드려요.</p>
@@ -526,14 +526,16 @@
     else { ks.classList.add('hide'); const lb = document.querySelector('label[for="orgKind"]'); if (lb) lb.classList.add('hide'); }
     if (draft && draft.orgKind && [...ks.options].some(o => o.value === draft.orgKind)) ks.value = draft.orgKind;
     // 버전 32(CX 검수): 요금 안내 링크, 취소 기한, 점장이 정한 연락 시점(없으면 시점을 약속하지 않음)
-    if (r.pdf) $('feeLink').href = r.pdf; else $('feeLinkWrap').classList.add('hide');
+    // 12/6 시니어 CX: 요금과 영화 목록을 각각 바로 연다
+    const guideAt = h => String(r.pdf).split('#')[0] + h;
+    if (r.pdf) $('feeLink').href = guideAt('#fees'); else $('feeLinkWrap').classList.add('hide');
     // 버전 38(CX 점검): 점장이 설정 탭 '요금안내'에 적은 요금 한 줄을 인원 칸 아래에 보인다(비면 숨김)
     if (r.fee) { $('feeLine').textContent = '💰 요금: ' + r.fee; $('feeLine').classList.remove('hide'); }
     document.querySelectorAll('.kakaoA').forEach(a => { a.href = kakao(); });
     if (r.cancelDays != null) document.querySelectorAll('.cdays').forEach(x => { x.textContent = r.cancelDays; });
     if (r.contactBy) { const li = $('contactLi'); clear(li); li.appendChild(document.createTextNode('신청 후 ')); const bb = document.createElement('b'); bb.textContent = r.contactBy + ' 안에'; li.appendChild(bb); li.appendChild(document.createTextNode(' 점장이 전화나 문자로 연락드려 영화를 안내하고 확정해요. 연락 전까지는 신청 상태예요.')); }
     document.querySelectorAll('.telA').forEach(a => { a.href = 'tel:' + String(r.phone || '070-4800-6068').replace(/\D/g, ''); });
-    if (r.pdf) $('pdf').href = r.pdf; else { $('pdf').removeAttribute('href'); $('pdfWrap').classList.add('hide'); }
+    if (r.pdf) $('pdf').href = guideAt('#movie-list'); else { $('pdf').removeAttribute('href'); $('pdfWrap').classList.add('hide'); }
     if (r.phone) { $('telLink').href = 'tel:' + r.phone.replace(/\D/g, ''); $('telTxt').textContent = r.phone; }
     $('minHint').textContent = '아이 ' + r.minPeople + '명 이상, 아이가 적으면 선생님 포함 ' + r.minPeople +
       '명 이상부터 신청할 수 있어요. 관람일 ' + r.deadline + '일 전까지 신청 가능해요.';
@@ -617,6 +619,14 @@
       nd.appendChild(document.createTextNode('지금 신청 가능한 날짜가 없어요. 다른 인원이나 날짜가 가능한지 '));
       const a = document.createElement('a'); a.href = 'tel:' + phone().replace(/\D/g, ''); a.textContent = phone();
       nd.appendChild(a); nd.appendChild(document.createTextNode('로 문의해 주세요.'));
+      // 12/6 시니어 CX: '상담 후 결정'은 긴 영화 기준으로 계산해 짧은 영화면 가능한 시간이 더 있을 수 있다
+      if (info && $('movie').value === info.undecided) {
+        nd.appendChild(el('br'));
+        nd.appendChild(document.createTextNode('영화를 고르면 가능한 시간이 달라질 수 있어요. '));
+        const rb = el('button', 'linkbtn', '영화 다시 고르기'); rb.type = 'button';
+        rb.onclick = () => { show($('movie'), 'center'); $('movie').focus(); };
+        nd.appendChild(rb);
+      }
     }
     calDays = {}; calMonths = [];
     days.forEach(d => { calDays[d.date] = d; });
@@ -828,15 +838,16 @@
   function renderDone(r, f, note) {
     const app = $('app'); clear(app);
     const s = el('section', 'done');
-    const em = el('div', 'em', '🎉'); em.setAttribute('aria-hidden', 'true');
-    const h = el('h2', null, '신청이 접수되었어요!');
+    // 12/6 시니어 CX: 캡처해 원장님께 보내도 확정 일정으로 읽히지 않게 제목부터 '확정 대기'
+    const em = el('div', 'em', '📨'); em.setAttribute('aria-hidden', 'true');
+    const h = el('h2', null, '신청을 받았어요 · 확정 대기');
     if (note) s.appendChild(el('p', 'next', note));
-    const lead = el('p', 'lead', '아이들과 만날 날을 기다릴게요.');
+    const lead = el('p', 'lead', '점장이 전화나 문자로 일정을 확인한 뒤 예약이 확정돼요.');
     const dl = el('dl', 'recap');
     const saved = r.movie || f.movie;   // 서버가 실제로 저장한 영화(버전 29)
     const mv = (info && saved === info.undecided) ? '상담 후 결정' + (r.wish ? ' (희망: ' + r.wish + ')' : '') : saved;
     const kidsN = r.kids != null ? r.kids : f.kids, teachersN = r.teachers != null ? r.teachers : f.teachers;   // 서버가 저장한 값
-    [['날짜', r.label + ' ' + r.start + ' 시작'], ['인원', '아이 ' + kidsN + '명 · 선생님 ' + teachersN + '명'], ['영화', mv],
+    [['신청한 날짜·시간', r.label + ' ' + r.start + ' 시작'], ['인원', '아이 ' + kidsN + '명 · 선생님 ' + teachersN + '명'], ['영화', mv],
      ['기관', r.org || f.org], ['예약번호', r.id]].concat(r.snack ? [['매점', r.snack + ' · 당일 현장 결제']] : []).forEach(([k, v]) => { const row = el('div'); row.appendChild(el('dt', null, k)); row.appendChild(el('dd', null, v)); dl.appendChild(row); });
     const next = el('p', 'next', '아직 확정 전이에요. ' + (info && info.contactBy ? info.contactBy + ' 안에 ' : '') +
       '점장이 전화나 문자로 연락드려 영화를 안내하고 확정해 드려요. 예약금 없이 관람 당일 현장에서 결제해 주세요. 날짜·시간·인원을 바꾸실 땐 예약을 취소하지 말고 카카오톡이나 전화로 알려 주세요.');
@@ -846,12 +857,12 @@
     const code = el('div', 'code', r.code); code.id = 'doneCode';
     const copy = el('button', 'copy', '코드 복사'); copy.type = 'button';
     copy.onclick = () => {
-      const done = () => { copy.textContent = '복사했어요'; say('취소 코드를 복사했어요.'); };
+      const done = () => { copy.textContent = '복사했어요'; say('예약 확인·취소 코드를 복사했어요.'); };
       const fallback = () => { const range = document.createRange(); range.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); copy.textContent = '코드를 길게 눌러 복사해 주세요'; };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r.code).then(done, fallback); else fallback();
     };
     box.appendChild(code); box.appendChild(copy);
-    box.appendChild(el('p', 'hint', '예약을 온라인으로 취소할 때 필요해요. 이 화면을 캡처해 두셔도 좋아요.'));
+    box.appendChild(el('p', 'hint', '영화·인원 확인과 온라인 취소에 쓰는 6자리 코드예요. 지금 복사하거나 화면을 캡처해 주세요.'));
 
     const mail = el('p', 'hint', r.mail === 'sent' ? f.email + '로 예약번호와 취소 코드를 담은 안내 메일을 보냈어요.'
       : r.mail === 'fail' ? '안내 메일은 보내지 못했어요. 신청은 정상 접수됐으니 이 화면을 캡처해 두세요.' : '');
@@ -887,7 +898,7 @@
   function lookup(okText) {
     // 12/6 Codex 점검: 조회를 누르면 이전 결과(취소 버튼 포함)를 바로 치우고, 늦게 온 이전 응답은 버린다
     const seq = ++lookSeq;
-    const qPhone = $('lPhone').value, qOrg = $('lOrg').value;   // 취소·코드 재발송은 이 조회 때 넣은 값으로
+    const qPhone = $('lPhone').value, qOrg = $('lOrg').value, qCode = $('lCode').value.trim();   // 취소·코드 재발송은 이 조회 때 넣은 값으로
     clear($('lookList'));
     $('lookErr').textContent = ''; $('lookOk').textContent = ''; $('lookBtn').disabled = true; $('lookBtn').textContent = '조회 중…';
     google.script.run.withSuccessHandler(r => {
@@ -899,9 +910,14 @@
       if (r.error) { setErr($('lookErr'), r.error); if (askCode) $('lCode').focus(); return; }
       if (typeof okText === 'string') { $('lookOk').textContent = okText; say(okText); }
       if (!r.list.length) {
+        // 12/6 시니어 CX: '예약이 없다'로 읽혀 다시 신청하지 않게. 코드를 이미 넣었으면 코드 안내를 되풀이하지 않는다(예약 유무는 계속 숨김)
         $('lCodeWrap').classList.remove('hide');
-        setErr($('lookErr'), '조회된 예약이 없어요. 신청 때 적은 연락처와 기관명 전체를 확인해 주세요(띄어쓰기는 달라도 괜찮아요). 기관명이 정확히 기억나지 않으면 예약 확인·취소 코드를 같이 입력해 주세요.' +
-          (r.phone ? ' 그래도 안 나오면 ' + r.phone + '로 연락해 주세요.' : ''));
+        const tel = r.phone || phone();
+        setErr($('lookErr'), '입력한 정보로 예약을 확인하지 못했어요. ' + (qCode
+          ? '연락처·기관명·코드를 한 번 더 확인해 주시고, 그래도 안 되면 다시 신청하지 마시고 카카오톡이나 전화(' + tel + ')로 알려 주세요. 바로 확인해 드릴게요.'
+          : '신청 때 적은 연락처와 기관명 전체를 확인해 주세요(띄어쓰기는 달라도 괜찮아요). 기관명이 정확히 기억나지 않으면 완료 화면·메일의 예약 확인·취소 코드를 같이 넣어 주세요. 다시 신청하시기 전에 카카오톡이나 전화(' + tel + ')로 먼저 확인해 주세요.'));
+        const kk = el('a', 'btn kakao', '💬 카카오톡으로 예약 확인 요청하기'); kk.href = kakao(); kk.target = '_blank'; kk.rel = 'noopener';
+        box.appendChild(kk);
         return;
       }
       r.list.forEach(b => {
@@ -919,6 +935,7 @@
           const code = document.createElement('input'); code.autocomplete = 'off'; code.maxLength = 8; code.setAttribute('autocapitalize', 'characters'); code.spellcheck = false; // 코드는 영어 대문자+숫자라 숫자 자판을 띄우지 않는다
           code.placeholder = '예: K7PX2M (완료 화면·메일의 코드)'; code.style.textTransform = 'uppercase';
           code.id = 'code_' + b.id; lab.htmlFor = code.id;
+          if (qCode && r.detail) code.value = qCode.toUpperCase();   // 12/6 시니어 CX: 조회 때 맞게 넣은 코드는 다시 적지 않게
           const btn = el('button', 'btn danger', '예약 취소하기'); btn.type = 'button';
           const msg = el('div', 'err'); msg.setAttribute('role', 'alert');
           btn.onclick = () => {
