@@ -541,7 +541,7 @@
     if (r.phone) { $('telLink').href = 'tel:' + r.phone.replace(/\D/g, ''); $('telTxt').textContent = r.phone; }
     const sMin = r.smallMin && r.smallMin < r.minPeople ? r.smallMin : r.minPeople;
     $('minHint').textContent = '아이와 선생님 합쳐 ' + r.minPeople + '명 이상부터 신청할 수 있어요' +
-      (sMin < r.minPeople ? ' (' + sMin + '~' + (r.minPeople - 1) + '명 소규모 단체는 평일·일부 영화만)' : '') + '. 관람일 ' + r.deadline + '일 전까지 신청 가능해요.';
+      (sMin < r.minPeople ? ' (' + sMin + '~' + (r.minPeople - 1) + '명 소규모 단체는 평일·일부 영화만, 선생님 포함 결제)' : '') + '. 관람일 ' + r.deadline + '일 전까지 신청 가능해요.';
     if (draft && draft.movie && [...sel.options].some(o => o.value === draft.movie)) sel.value = draft.movie;
     applySmall();
     syncWish();
@@ -562,7 +562,7 @@
     });
     if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) { sel.value = info.undecided; syncWish(); }
     const h = $('smallHint');
-    if (small) { h.textContent = '👪 ' + tot + '명 소규모 단체예요. 평일만 예약할 수 있고, 영화는 핑크퐁 상시 상영작과, 개봉일부터 30일 안에 관람하는 신작만 고를 수 있어요. 요금은 같아요.'; h.classList.remove('hide'); }
+    if (small) { h.textContent = '👪 ' + tot + '명 소규모 단체예요. 평일만 예약할 수 있고, 영화는 핑크퐁 상시 상영작과, 개봉일부터 30일 안에 관람하는 신작만 고를 수 있어요. 요금은 같고, 15명 미만이라 선생님도 아이와 같은 요금으로 결제해요.'; h.classList.remove('hide'); }
     else h.classList.add('hide');
   }
   ['kids','teachers'].forEach(id => $(id).addEventListener('input', applySmall));
