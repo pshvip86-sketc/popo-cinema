@@ -578,7 +578,6 @@
 
   // 12/6 Codex 점검: 처음 정보를 못 받으면 버튼을 [예약 정보 다시 불러오기]로 바꾸고, 누르면 정보부터 다시 받는다
   const gotInfo = r => {
-    if (r.hold == null) r.hold = '홈플러스 시설 이슈로 인해 단체 신규 예약을 일시 보류하고 있습니다. 예약이 다시 열리면 이 페이지에서 안내드리겠습니다. 이미 신청하신 예약은 변동이 있으면 따로 연락드리겠습니다.';   // 12/22 임시: 서버 새 버전(예약보류안내) 배포 전까지만 쓰는 안내
     info = r;
     const sel = $('movie'); clear(sel);
     const o0 = document.createElement('option'); o0.value = r.undecided; o0.textContent = '상담 후 결정 (추천)'; sel.appendChild(o0);
