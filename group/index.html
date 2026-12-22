@@ -256,6 +256,11 @@
   <div id="lookList"></div>
 </main>
 <main id="app" role="tabpanel" aria-labelledby="tabBook">
+  <!-- 12/22 점장: 설정 탭 '예약보류안내'에 글이 있으면 보이는 안내 -->
+  <section id="holdBox" class="hide" style="border:2px solid var(--accent)">
+    <h2><span class="ic" aria-hidden="true">📢</span>단체 신규 예약 안내</h2>
+    <p id="holdTxt" style="margin:0;font-size:16px;line-height:1.6;color:var(--ink);word-break:keep-all"></p>
+  </section>
   <section>
     <h2><span class="ic" aria-hidden="true">👧</span>인원</h2>
     <div class="row">
@@ -573,6 +578,7 @@
 
   // 12/6 Codex 점검: 처음 정보를 못 받으면 버튼을 [예약 정보 다시 불러오기]로 바꾸고, 누르면 정보부터 다시 받는다
   const gotInfo = r => {
+    if (r.hold == null) r.hold = '홈플러스 시설 이슈로 인해 단체 신규 예약을 일시 보류하고 있습니다. 예약이 다시 열리면 이 페이지에서 안내드리겠습니다. 이미 신청하신 예약은 변동이 있으면 따로 연락드리겠습니다.';   // 12/22 임시: 서버 새 버전(예약보류안내) 배포 전까지만 쓰는 안내
     info = r;
     const sel = $('movie'); clear(sel);
     const o0 = document.createElement('option'); o0.value = r.undecided; o0.textContent = '상담 후 결정 (추천)'; sel.appendChild(o0);
@@ -595,6 +601,7 @@
     if (r.pdf) $('feeLink').href = guideAt('#fees'); else $('feeLinkWrap').classList.add('hide');
     // 버전 38(CX 점검): 점장이 설정 탭 '요금안내'에 적은 요금 한 줄을 인원 칸 아래에 보인다(비면 숨김)
     if (r.fee) { $('feeLine').textContent = '💰 요금: ' + r.fee; $('feeLine').classList.remove('hide'); }
+    if (r.hold) { $('holdTxt').textContent = r.hold; $('holdBox').classList.remove('hide'); say(r.hold); }   // 12/22 예약 보류 안내
     document.querySelectorAll('.kakaoA').forEach(a => { a.href = kakao(); });
     if (r.cancelDays != null) document.querySelectorAll('.cdays').forEach(x => { x.textContent = r.cancelDays; });
     if (r.contactBy) { const li = $('contactLi'); clear(li); li.appendChild(document.createTextNode('신청 후 ')); const bb = document.createElement('b'); bb.textContent = r.contactBy + ' 안에'; li.appendChild(bb); li.appendChild(document.createTextNode(' 점장이 전화나 문자로 연락드려 영화를 안내하고 확정해요. 연락 전까지는 신청 상태예요.')); }
@@ -705,7 +712,9 @@
   function renderDays(days) {
     $('dateSec').classList.remove('hide');
     const nd = $('noDays'); clear(nd);
-    if (!days.length) {
+    if (!days.length && info && info.hold) {   // 12/22 예약 보류 중에는 '다른 인원·영화' 대신 보류 안내만
+      nd.appendChild(document.createTextNode(info.hold));
+    } else if (!days.length) {
       const smallFirst = info && !$('smallHint').classList.contains('hide') && $('movie').value !== info.undecided;
       if (smallFirst) {   // 12/18 Codex 재검토: 소규모는 영화마다 기간이 달라 재선택을 먼저 안내(전화 응대 줄이기)
         nd.appendChild(document.createTextNode('소규모 단체는 영화마다 관람 가능한 기간이 달라요. 다른 영화를 고르면 날짜가 나올 수 있어요. '));
